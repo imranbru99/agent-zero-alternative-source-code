@@ -54,3 +54,20 @@ func TestFailuresKeepDetailsPrivate(t *testing.T) {
 		t.Error("a missing connection may come back")
 	}
 }
+
+func TestUnreadableAnswers(t *testing.T) {
+	answer := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(answer)) }))
+	defer srv.Close()
+	m := Model{Base: srv.URL, Name: "x", AllowPrivate: true}
+	for _, answer = range []string{"<html>secret page</html>", "{}", `{"choices":[]}`} {
+		_, _, one := m.Chat(context.Background(), []Message{{Role: "user", Content: "hi"}}, nil)
+		_, two := m.Stream(context.Background(), []Message{{Role: "user", Content: "hi"}}, func(string) {})
+		for _, err := range []error{one, two} {
+			var f *Failure
+			if !errors.As(err, &f) || !f.Passing() || strings.Contains(err.Error(), "secret") {
+				t.Errorf("%q: %v", answer, err)
+			}
+		}
+	}
+}

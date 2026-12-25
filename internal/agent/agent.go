@@ -151,7 +151,7 @@ func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message,
 	defer rs.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(rs.Body, 8<<20))
 	if err != nil {
-		return Message{}, 0, err
+		return Message{}, 0, unreachable(err)
 	}
 	if rs.StatusCode != 200 {
 		return Message{}, 0, refused(rs.StatusCode, raw)
@@ -163,7 +163,7 @@ func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message,
 		}
 	}
 	if err := json.Unmarshal(raw, &out); err != nil || len(out.Choices) == 0 {
-		return Message{}, 0, errors.New("model returned an unreadable answer")
+		return Message{}, 0, unreadable()
 	}
 	return out.Choices[0].Message, out.Usage.Total, nil
 }

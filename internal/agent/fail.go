@@ -60,3 +60,8 @@ func refused(status int, body []byte) error {
 	}
 	return &Failure{Status: status, text: text}
 }
+
+// unreadable describes a success whose content does not have the expected form.
+func unreadable() error {
+	return &Failure{text: "the model returned an unreadable answer"}
+}

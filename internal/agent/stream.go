@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -58,7 +57,7 @@ func (m Model) Stream(ctx context.Context, msgs []Message, emit func(string)) (s
 	if !strings.Contains(rs.Header.Get("Content-Type"), "event-stream") {
 		// some servers ignore the stream option
 		if err := json.NewDecoder(io.LimitReader(rs.Body, 8<<20)).Decode(&x); err != nil || len(x.Choices) == 0 {
-			return "", errors.New("model returned an unreadable answer")
+			return "", unreadable()
 		}
 		add(x.Choices[0].Message.Content)
 		return out.String(), nil
@@ -82,7 +81,7 @@ func (m Model) Stream(ctx context.Context, msgs []Message, emit func(string)) (s
 		return out.String(), unreachable(err)
 	}
 	if out.Len() == 0 {
-		return "", errors.New("model returned an empty answer")
+		return "", &Failure{text: "the model returned an empty answer"}
 	}
 	return out.String(), nil
 }
