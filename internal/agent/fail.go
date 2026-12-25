@@ -2,10 +2,12 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net"
+	"regexp"
 )
 
 // Failure is a problem with the model service. Its text can be shown to people:
@@ -48,7 +50,7 @@ func unreachable(err error) error {
 
 // refused describes an answer that is not a success.
 func refused(status int, body []byte) error {
-	slog.Warn("model service refused the request", "status", status, "answer", cut(string(body), 300))
+	slog.Warn("model service refused the request", "status", status, "kind", kind(body))
 	text := fmt.Sprintf("model returned %d", status)
 	switch status {
 	case 401, 403:
@@ -65,3 +67,21 @@ func refused(status int, body []byte) error {
 func unreadable() error {
 	return &Failure{text: "the model returned an unreadable answer"}
 }
+
+// kind finds the short error type in a refused answer, for example "invalid_api_key".
+// The rest of the answer is dropped, because some services repeat the key or the question in it.
+func kind(body []byte) string {
+	var a struct {
+		Error struct{ Type, Code any }
+	}
+	if json.Unmarshal(body, &a) == nil {
+		for _, v := range []any{a.Error.Code, a.Error.Type} {
+			if s, ok := v.(string); ok && kindForm.MatchString(s) {
+				return s
+			}
+		}
+	}
+	return "unknown"
+}
+
+var kindForm = regexp.MustCompile(`^[a-z]+(_[a-z]+){0,5}$`)
