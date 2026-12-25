@@ -105,11 +105,25 @@ func publicIP(ip net.IP) bool {
 	if ip == nil || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
 		return false
 	}
-	if v4 := ip.To4(); v4 != nil {
-		return v4[0] != 0 && !(v4[0] == 100 && v4[1]&0xc0 == 64) && v4[0] < 240
+	for _, n := range reserved {
+		if n.Contains(ip) {
+			return false
+		}
 	}
-	return !bytes.HasPrefix(ip, []byte{0x00, 0x64, 0xff, 0x9b})
+	return true
 }
+
+// reserved lists ranges that are not part of the public internet, and IPv6 ranges that can wrap a private IPv4 address.
+var reserved = func() (ns []*net.IPNet) {
+	for _, s := range []string{"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "198.18.0.0/15", "240.0.0.0/4", "::/96", "64:ff9b::/32", "2001::/32", "2002::/16", "fec0::/10"} {
+		_, n, err := net.ParseCIDR(s)
+		if err != nil {
+			panic(err)
+		}
+		ns = append(ns, n)
+	}
+	return ns
+}()
 
 // Chat sends one request to the model.
 func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message, int64, error) {
