@@ -420,8 +420,8 @@ func (s *service) turnOf(ctx context.Context, a Row) {
 
 // passing reports whether a second try makes sense.
 func passing(err error) bool {
-	t := err.Error()
-	return strings.Contains(t, "request failed") && !strings.Contains(t, "blocked") || strings.Contains(t, "returned 429") || strings.Contains(t, "returned 5")
+	var f *agent.Failure
+	return errors.As(err, &f) && f.Passing()
 }
 
 func (s *service) jobProject(a Row) (Row, error) {

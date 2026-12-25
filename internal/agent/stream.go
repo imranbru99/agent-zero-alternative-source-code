@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -38,12 +37,12 @@ func (m Model) Stream(ctx context.Context, msgs []Message, emit func(string)) (s
 	}
 	rs, err := Client(m.AllowPrivate, 3*time.Minute).Do(rq)
 	if err != nil {
-		return "", fmt.Errorf("model request failed: %w", err)
+		return "", unreachable(err)
 	}
 	defer rs.Body.Close()
 	if rs.StatusCode != 200 {
 		raw, _ := io.ReadAll(io.LimitReader(rs.Body, 4096))
-		return "", fmt.Errorf("model returned %d: %s", rs.StatusCode, cut(string(raw), 300))
+		return "", refused(rs.StatusCode, raw)
 	}
 	var out strings.Builder
 	add := func(s string) {
@@ -80,7 +79,7 @@ func (m Model) Stream(ctx context.Context, msgs []Message, emit func(string)) (s
 		}
 	}
 	if err := sc.Err(); err != nil {
-		return out.String(), fmt.Errorf("the answer was interrupted: %w", err)
+		return out.String(), unreachable(err)
 	}
 	if out.Len() == 0 {
 		return "", errors.New("model returned an empty answer")
