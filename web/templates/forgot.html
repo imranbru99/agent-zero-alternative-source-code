@@ -1,0 +1,1 @@
+{{define "page"}}{{template "head" .}}<body class="auth"><main class="authbox">{{template "brand" .}}{{template "flash" .}}<h1>{{.Title}}</h1><form method="post" action="/forgot" class="form"><label>Email<input type="email" name="email" required></label><button class="btn">Send reset link</button></form><p><a href="/login">Back to sign in</a></p></main></body></html>{{end}}

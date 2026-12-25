@@ -1,0 +1,1 @@
+{{define "page"}}{{template "pubtop" .}}<div class="wrap page narrow"><h1>Questions</h1>{{range .Brand.FAQ}}<details><summary>{{.Q}}</summary><p>{{.A}}</p></details>{{end}}<p>Something else? <a href="/contact">Write to us</a>.</p></div>{{template "pubend" .}}{{end}}

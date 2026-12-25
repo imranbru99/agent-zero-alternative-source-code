@@ -1,0 +1,4 @@
+{{define "page"}}{{template "apptop" .}}<div class="jobtop"><p><a href="{{.BackTo}}">Back</a></p>{{if and .Files (.C.Can "editor")}}<form method="post" action="/app/ops/{{.Op.id}}/restore"><button class="btn" data-confirm="Bring all files of the project back to the state before this step? Later changes are undone too.">Restore the project to before this step</button></form>{{end}}</div>
+<div class="term flat">{{template "opcard" (dict "O" .Op "Write" false)}}</div>
+{{range .Files}}<h2 class="fname"><a href="/app/versions/{{.id}}">{{.name}}</a> <span class="tag">{{.Word}}</span></h2><div class="sheet scroll">{{if .Plain}}<p class="note">{{.Plain}}</p>{{else}}{{template "diff" .Diff}}{{end}}</div>{{else}}<p class="calm">This step changed no file.</p>{{end}}
+{{template "append" .}}{{end}}

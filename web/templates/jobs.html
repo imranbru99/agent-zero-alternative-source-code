@@ -1,0 +1,3 @@
+{{define "page"}}{{template "apptop" .}}<div class="tools"><form method="get" class="row"><input name="q" value="{{.Q}}" placeholder="Search goals" aria-label="Search"><select name="status" data-submit aria-label="Status"><option value="">Any status</option>{{range .Statuses}}<option value="{{.}}"{{if eq . $.Status}} selected{{end}}>{{title .}}</option>{{end}}</select><button class="btn ghost">Search</button></form></div>
+<div class="sheet">{{range .Rows}}{{template "jobrow" .}}{{else}}<p class="empty">{{if or .Q .Status}}Nothing matches.{{else}}No jobs yet. Start one in the control room.{{end}}</p>{{end}}</div>
+{{template "append" .}}{{end}}

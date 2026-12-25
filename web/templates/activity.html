@@ -1,0 +1,2 @@
+{{define "page"}}{{template "apptop" .}}<div class="card scroll"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>{{range .Rows}}<tr><td>{{datetime .created_at}}</td><td>{{with .name}}{{.}}{{else}}System{{end}}</td><td><code>{{.action}}</code></td><td>{{trunc 100 .detail}}</td></tr>{{end}}</table></div>
+{{template "append" .}}{{end}}

@@ -1,0 +1,8 @@
+import unittest
+
+from orders import totals
+
+
+class TotalsTest(unittest.TestCase):
+    def test_adds_up_per_customer(self):
+        self.assertEqual(totals([("a", 1), ("b", 2), ("a", 3)]), {"a": 4, "b": 2})

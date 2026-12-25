@@ -1,0 +1,1 @@
+{{define "page"}}{{template "head" .}}<body class="auth"><main class="authbox"><div class="code">{{.Code}}</div><h1>{{.Title}}</h1><p>{{.Text}}</p><p><a class="btn" href="{{if .C.User}}/app{{else}}/{{end}}">Go back</a></p></main></body></html>{{end}}

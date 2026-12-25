@@ -1,0 +1,1 @@
+{{define "page"}}{{template "pubtop" .}}<div class="wrap page narrow"><h1>Blog</h1>{{range .Rows}}<article class="post"><small>{{date .created_at}}</small><h2><a href="/blog/{{.slug}}">{{.title}}</a></h2><p>{{.summary}}</p></article>{{else}}<p class="empty">No posts yet.</p>{{end}}</div>{{template "pubend" .}}{{end}}

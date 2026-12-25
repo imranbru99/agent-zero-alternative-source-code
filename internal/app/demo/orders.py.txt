@@ -1,0 +1,28 @@
+"""Adds up the orders of a CSV file per customer."""
+import csv
+import sys
+
+
+def read_orders(path):
+    orders, skipped = [], 0
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            try:
+                orders.append((row["customer"], float(row["amount"])))
+            except ValueError:
+                skipped += 1
+    return orders, skipped
+
+
+def totals(orders):
+    out = {}
+    for customer, amount in orders:
+        out[customer] = out.get(customer, 0) + amount
+    return out
+
+
+if __name__ == "__main__":
+    orders, skipped = read_orders(sys.argv[1])
+    for customer, amount in sorted(totals(orders).items()):
+        print(f"{customer:<12}{amount:>10.2f}")
+    print(f"{len(orders)} orders read, {skipped} skipped")

@@ -1,0 +1,4 @@
+{{define "page"}}{{template "apptop" .}}<div class="jobtop"><p><a href="{{.FileLink}}">All versions</a>, {{datetime .V.created_at}} UTC, <a href="/app/ops/{{.V.op_id}}">the step that did it</a></p>{{if and .V.stored (not .Newest) (.C.Can "editor")}}<form method="post" action="/app/versions/{{.V.id}}/restore"><button class="btn">Restore this version</button></form>{{end}}</div>
+<h2>What changed</h2><div class="sheet scroll">{{if .V.Plain}}<p class="note">{{.V.Plain}}</p>{{else}}{{template "diff" .V.Diff}}{{end}}</div>
+{{if .V.stored}}<h2>Whole text</h2><pre class="code-view">{{.Text}}</pre>{{end}}
+{{template "append" .}}{{end}}

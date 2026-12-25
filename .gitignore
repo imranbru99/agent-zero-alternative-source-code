@@ -1,0 +1,6 @@
+/data/
+/server
+/bin/
+*.db
+*.db-*
+.env
