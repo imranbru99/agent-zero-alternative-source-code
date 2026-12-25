@@ -121,7 +121,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Put a reverse proxy with HTTPS in front of port 8080. Back up the `data` volume: it holds the database and the encryption key.
+Put a reverse proxy with HTTPS in front of port 8080 and set `TRUST_PROXY=true` in `.env`, so that limits count each visitor and not the proxy. The proxy has to add the visitor's address to `X-Forwarded-For`, and port 8080 should be reachable only through it. Back up the `data` volume: it holds the database and the encryption key.
 
 ## Connecting a language model
 

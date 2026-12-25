@@ -5,6 +5,9 @@ services:
     env_file:
       - path: .env
         required: false
+    environment: # inside of the container, whatever .env says
+      ADDR: 0.0.0.0:8080
+      DATA_DIR: /data
     volumes: ["data:/data"]
     restart: unless-stopped
 volumes:
