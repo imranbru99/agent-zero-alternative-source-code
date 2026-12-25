@@ -141,7 +141,7 @@ func (a *App) Handler() http.Handler {
 	cop := http.NewCrossOriginProtection()
 	cop.AddInsecureBypassPattern("POST /webhooks/")
 	cop.AddInsecureBypassPattern("/api/v1/")
-	return a.recoverer(headers(cop.Handler(http.MaxBytesHandler(a.Mux, 6<<20))))
+	return Patient(a.recoverer(headers(cop.Handler(http.MaxBytesHandler(a.Mux, 6<<20)))))
 }
 
 func headers(next http.Handler) http.Handler {

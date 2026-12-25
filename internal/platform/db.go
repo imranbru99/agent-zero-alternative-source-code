@@ -61,7 +61,7 @@ type DB struct{ *sql.DB }
 // OpenDB opens the database file inside dir.
 func OpenDB(dir string) (*DB, error) {
 	dsn := "file:" + filepath.Join(dir, "app.db") +
-		"?_pragma=busy_timeout(8000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)&_txlock=immediate"
+		"?_pragma=busy_timeout(8000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=secure_delete(1)&_pragma=synchronous(NORMAL)&_txlock=immediate"
 	d, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
