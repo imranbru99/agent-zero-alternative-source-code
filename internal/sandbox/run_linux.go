@@ -195,12 +195,21 @@ func (c Config) Run(ctx context.Context, op wire.Op, emit func(string)) (res wir
 			res.Exit = ee.ExitCode()
 		}
 	}
-	if es, e := os.ReadDir(d.Tmp); e == nil && c.Mode == Folder {
-		for _, x := range es {
-			_ = os.RemoveAll(filepath.Join(d.Tmp, x.Name()))
-		}
+	if c.Mode == Folder {
+		c.clean(op.Project)
 	}
 	return res
+}
+
+// clean removes the temporary folder of a project. The command may have replaced
+// folders with links, so nothing outside the runner's own folder is followed.
+func (c Config) clean(project int64) {
+	root, err := os.OpenRoot(c.Root)
+	if err != nil {
+		return
+	}
+	defer root.Close()
+	_ = root.RemoveAll(filepath.Join("p"+strconv.FormatInt(project, 10), "tmp"))
 }
 
 // Check reports whether the chosen mode works on this machine.

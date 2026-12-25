@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -258,5 +259,39 @@ func TestCollectorKeepsCharactersWhole(t *testing.T) {
 	c.flush()
 	if s := strings.Join(out, ""); s != "aéü" || c.dropped != 4 {
 		t.Fatalf("%q %d", s, c.dropped)
+	}
+}
+
+// A command may replace its own folders with links. Cleaning up must not follow them.
+func TestCleanUpDoesNotFollowLinks(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("the runner needs Linux")
+	}
+	for name, swap := range map[string]string{
+		"temporary folder": `rm -r "$TMPDIR" && ln -s "$P_OTHER" "$TMPDIR"`,
+		"project folder":   `cd / && mv "$P_BASE" "$P_BASE.moved" && ln -s "$P_OTHER" "$P_BASE"`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, other := t.TempDir(), t.TempDir()
+			keep := []string{filepath.Join(other, "keep.txt"), filepath.Join(other, "tmp", "keep.txt")}
+			if err := os.Mkdir(filepath.Join(other, "tmp"), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			for _, k := range keep {
+				if err := os.WriteFile(k, []byte("x"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			c := Config{Root: root, Mode: Folder, Search: "/usr/bin:/bin", Seconds: 20, MaxOutput: 10000, Procs: 50, FileMB: 10}
+			res := c.Run(context.Background(), wire.Op{ID: 1, Project: 1, Command: swap, Params: map[string]string{"P_OTHER": other, "P_BASE": filepath.Join(root, "p1")}}, func(string) {})
+			if res.Exit != 0 {
+				t.Fatalf("the command failed: %+v", res)
+			}
+			for _, k := range keep {
+				if _, err := os.Stat(k); err != nil {
+					t.Error("deleted a file outside the project:", err)
+				}
+			}
+		})
 	}
 }
