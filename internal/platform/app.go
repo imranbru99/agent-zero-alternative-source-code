@@ -14,6 +14,7 @@ import (
 	"html/template"
 	"io/fs"
 	"log/slog"
+	"mime"
 	"net"
 	"net/http"
 	"net/smtp"
@@ -264,10 +265,20 @@ func (a *App) Mail(to, subject, body string) {
 		if a.Cfg.SMTPUser != "" {
 			auth = smtp.PlainAuth("", a.Cfg.SMTPUser, a.Cfg.SMTPPass, a.Cfg.SMTPHost)
 		}
-		msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s", a.Cfg.MailFrom, clean.Replace(to), clean.Replace(subject), body)
+		text := strings.ReplaceAll(strings.ReplaceAll(body, "\r\n", "\n"), "\n", "\r\n")
+		msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s", a.Cfg.MailFrom, clean.Replace(to), mime.QEncoding.Encode("utf-8", clean.Replace(subject)), time.Now().Format(time.RFC1123Z), text)
 		st, e := "sent", ""
-		if err := smtp.SendMail(net.JoinHostPort(a.Cfg.SMTPHost, a.Cfg.SMTPPort), auth, a.Cfg.MailFrom, []string{clean.Replace(to)}, []byte(msg)); err != nil {
-			st, e = "failed", err.Error()
+		done := make(chan error, 1)
+		go func() {
+			done <- smtp.SendMail(net.JoinHostPort(a.Cfg.SMTPHost, a.Cfg.SMTPPort), auth, a.Cfg.MailFrom, []string{clean.Replace(to)}, []byte(msg))
+		}()
+		select {
+		case err := <-done:
+			if err != nil {
+				st, e = "failed", err.Error()
+			}
+		case <-time.After(time.Minute):
+			st, e = "failed", "the mail server did not finish within a minute"
 		}
 		_, _ = a.DB.Run("UPDATE emails SET status=?,error=? WHERE id=?", st, e, id)
 	}()

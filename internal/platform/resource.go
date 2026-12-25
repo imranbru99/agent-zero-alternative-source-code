@@ -549,6 +549,11 @@ func (a *App) API(pattern, min string, h Handler) {
 			_ = c.JSON(401, Row{"error": "missing or invalid API key"})
 			return
 		}
+		// a key is never worth more than the person who created it
+		if m, _ := a.DB.One("SELECT m.role FROM members m JOIN users u ON u.id=m.user_id AND u.status='active' WHERE m.workspace_id=? AND m.user_id=?", k.I("workspace_id"), k.I("created_by")); m == nil || rank[m.S("role")] < rank[k.S("role")] {
+			_ = c.JSON(401, Row{"error": "this key stopped working because the person who created it left or lost the role"})
+			return
+		}
 		if !a.limit.allow("api:"+k.S("id"), 120, time.Minute) {
 			_ = c.JSON(429, Row{"error": "rate limit reached: 120 requests per minute"})
 			return

@@ -198,7 +198,7 @@ func (a *App) panelRoutes() {
 		return c.Render("activity", Row{"Title": "Activity log", "Rows": rs})
 	})
 	a.Member("GET /app/tickets", "viewer", func(c *Ctx) error {
-		rs, err := a.DB.All("SELECT t.*,u.name FROM tickets t JOIN users u ON u.id=t.user_id WHERE t.workspace_id=? ORDER BY t.updated_at DESC", c.WSID())
+		rs, err := a.DB.All("SELECT t.*,u.name FROM tickets t JOIN users u ON u.id=t.user_id WHERE t.workspace_id=? AND (t.user_id=? OR ?) ORDER BY t.updated_at DESC", c.WSID(), c.UID(), c.Can("manager"))
 		if err != nil {
 			return err
 		}
@@ -221,11 +221,11 @@ func (a *App) panelRoutes() {
 		return c.Go(fmt.Sprintf("/app/tickets/%d", id), "Ticket opened.")
 	})
 	a.Member("GET /app/tickets/{id}", "viewer", func(c *Ctx) error {
-		t, _ := a.DB.One("SELECT * FROM tickets WHERE id=? AND workspace_id=?", c.ID("id"), c.WSID())
+		t, _ := a.DB.One("SELECT * FROM tickets WHERE id=? AND workspace_id=? AND (user_id=? OR ?)", c.ID("id"), c.WSID(), c.UID(), c.Can("manager"))
 		return c.ticketPage(t, false)
 	})
 	a.Member("POST /app/tickets/{id}", "viewer", func(c *Ctx) error {
-		t, _ := a.DB.One("SELECT * FROM tickets WHERE id=? AND workspace_id=?", c.ID("id"), c.WSID())
+		t, _ := a.DB.One("SELECT * FROM tickets WHERE id=? AND workspace_id=? AND (user_id=? OR ?)", c.ID("id"), c.WSID(), c.UID(), c.Can("manager"))
 		return c.ticketReply(t, false)
 	})
 }
