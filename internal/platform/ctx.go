@@ -197,6 +197,12 @@ func (a *App) Staff(pattern, role string, h Handler) {
 func (a *App) loadTemplates() error {
 	funcs := template.FuncMap{
 		"icon": Icon, "md": Markdown, "money": Money, "ago": Ago, "date": func(n any) string { return stamp(n, "2 Jan 2006") }, "big": Big, "datetime": func(n any) string { return stamp(n, "2 Jan 2006 15:04") },
+		"planname": func(key string) string {
+			if p, ok := a.plan(key); ok {
+				return p.Name
+			}
+			return key
+		},
 		"dict": func(kv ...any) map[string]any {
 			m := map[string]any{}
 			for i := 0; i+1 < len(kv); i += 2 {

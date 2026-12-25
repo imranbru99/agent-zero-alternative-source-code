@@ -95,7 +95,11 @@ type Brand struct {
 	Metrics                                map[string]string // metered metric -> label
 	About                                  []string
 	DocsIntro                              string
+	Post                                   Post // the first entry of the demo blog
 }
+
+// Post is a blog entry. Its paragraphs are separated by empty lines.
+type Post struct{ Title, Summary, Body string }
 
 // App is the running server.
 type App struct {

@@ -1,9 +1,12 @@
 package platform
 
 import (
+	"regexp"
 	"strings"
 	"time"
 )
+
+var notSlug = regexp.MustCompile(`[^a-z0-9]+`)
 
 // SeedDemo fills an empty database with demo accounts and sample records.
 func (a *App) SeedDemo(domain func(a *App, ws, owner int64) error) error {
@@ -44,6 +47,11 @@ func (a *App) SeedDemo(domain func(a *App, ws, owner int64) error) error {
 	_, _ = a.DB.Insert("audit", Row{"workspace_id": ws, "user_id": ids["owner"], "action": "demo.seed", "detail": "Sample data loaded", "created_at": time.Now().Unix()})
 	if err := domain(a, ws, ids["owner"]); err != nil {
 		return err
+	}
+	if p := a.Brand.Post; p.Title != "" && a.DB.Int("SELECT COUNT(*) FROM posts") == 0 {
+		if _, err := a.DB.Insert("posts", Row{"slug": strings.Trim(notSlug.ReplaceAllString(strings.ToLower(p.Title), "-"), "-"), "title": p.Title, "summary": p.Summary, "body": p.Body, "published": 1, "created_at": Now() - 5*86400}); err != nil {
+			return err
+		}
 	}
 	for _, r := range []string{"admin", "support"} {
 		if _, err := a.CreateWorkspace(strings.ToUpper(r[:1])+r[1:]+" workspace", ids[r]); err != nil {
