@@ -348,7 +348,8 @@ func (a *App) AddResource(rs *Resource) error {
 
 // csvSafe stops spreadsheet programs from running cell text as a formula.
 func csvSafe(s string) string {
-	if s != "" && strings.ContainsAny(s[:1], "=+-@\t\r") {
+	t := strings.TrimLeft(s, " \t\r\n\u00a0\ufeff\u3000") // a spreadsheet may drop these before it looks for a formula
+	if t != "" && strings.ContainsRune("=+-@＝＋－＠", []rune(t)[0]) || s != "" && strings.ContainsRune("\t\r", rune(s[0])) {
 		if _, err := strconv.ParseFloat(s, 64); err != nil {
 			return "'" + s
 		}

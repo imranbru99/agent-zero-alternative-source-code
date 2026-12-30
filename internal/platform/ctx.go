@@ -196,7 +196,7 @@ func (a *App) Staff(pattern, role string, h Handler) {
 
 func (a *App) loadTemplates() error {
 	funcs := template.FuncMap{
-		"icon": Icon, "md": Markdown, "money": Money, "ago": Ago, "date": func(n any) string { return stamp(n, "2 Jan 2006") }, "big": Big, "datetime": func(n any) string { return stamp(n, "2 Jan 2006 15:04") },
+		"icon": Icon, "md": Markdown, "money": Money, "ago": Ago, "date": func(n any) string { return stamp(n, "2 Jan 2006") }, "big": func(n any) string { v, _ := strconv.ParseInt(fmt.Sprint(n), 10, 64); return Big(v) }, "datetime": func(n any) string { return stamp(n, "2 Jan 2006 15:04") },
 		"planname": func(key string) string {
 			if p, ok := a.plan(key); ok {
 				return p.Name

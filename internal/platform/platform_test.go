@@ -43,7 +43,7 @@ func TestStripeSignature(t *testing.T) {
 }
 
 func TestCSVSafe(t *testing.T) {
-	if csvSafe("=1+1") != "'=1+1" || csvSafe("-5") != "-5" || csvSafe("text") != "text" {
+	if csvSafe("=1+1") != "'=1+1" || csvSafe("-5") != "-5" || csvSafe(" =1+1") != "' =1+1" || csvSafe("＝1+1") != "'＝1+1" || csvSafe("text") != "text" {
 		t.Error("formula escaping is wrong")
 	}
 }

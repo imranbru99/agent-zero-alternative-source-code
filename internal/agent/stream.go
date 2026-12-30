@@ -34,7 +34,7 @@ func (m Model) Stream(ctx context.Context, msgs []Message, emit func(string)) (s
 	if m.Key != "" {
 		rq.Header.Set("Authorization", "Bearer "+m.Key)
 	}
-	rs, err := Client(m.AllowPrivate, 3*time.Minute).Do(rq)
+	rs, err := ModelClient(m.AllowPrivate, 3*time.Minute).Do(rq)
 	if err != nil {
 		return "", unreachable(err)
 	}

@@ -101,6 +101,13 @@ func Client(allowPrivate bool, timeout time.Duration) *http.Client {
 	return &http.Client{Timeout: timeout, Transport: &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 10 * time.Second, ForceAttemptHTTP2: true}}
 }
 
+// ModelClient is for requests to a model. It does not follow redirects, because the whole question would be sent again to the new address.
+func ModelClient(allowPrivate bool, timeout time.Duration) *http.Client {
+	c := Client(allowPrivate, timeout)
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return c
+}
+
 func publicIP(ip net.IP) bool {
 	if ip == nil || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() {
 		return false
@@ -158,7 +165,7 @@ func (m Model) Chat(ctx context.Context, msgs []Message, tools []Tool) (Message,
 	if m.Key != "" {
 		rq.Header.Set("Authorization", "Bearer "+m.Key)
 	}
-	rs, err := Client(m.AllowPrivate, 3*time.Minute).Do(rq)
+	rs, err := ModelClient(m.AllowPrivate, 3*time.Minute).Do(rq)
 	if err != nil {
 		return Message{}, 0, unreachable(err)
 	}
