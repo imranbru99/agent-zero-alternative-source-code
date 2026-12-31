@@ -22,6 +22,7 @@ var (
 	tagRe   = regexp.MustCompile(`<[^>]*>`)
 	spaceRe = regexp.MustCompile(`[ \t\x{00a0}]+`)
 	titleRe = regexp.MustCompile(`(?is)<title[^>]*>(.*?)</title>`)
+	bodyRe  = regexp.MustCompile(`(?i)<body`)
 )
 
 // Text converts an HTML page to readable text.
@@ -30,8 +31,8 @@ func Text(h string) string {
 	if m := titleRe.FindStringSubmatch(h); m != nil {
 		title = strings.TrimSpace(html.UnescapeString(m[1]))
 	}
-	if i := strings.Index(strings.ToLower(h), "<body"); i >= 0 {
-		h = h[i:]
+	if at := bodyRe.FindStringIndex(h); at != nil {
+		h = h[at[0]:]
 	}
 	h = tagRe.ReplaceAllString(blockRe.ReplaceAllString(dropRe.ReplaceAllString(h, " "), "\n"), "")
 	out := []string{}

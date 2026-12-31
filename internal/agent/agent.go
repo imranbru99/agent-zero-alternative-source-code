@@ -83,6 +83,9 @@ type Result struct {
 	ModelID        int64
 }
 
+// idleFor is how long an unused connection stays open.
+var idleFor = 30 * time.Second
+
 // Client returns an HTTP client that refuses private addresses unless allowed.
 func Client(allowPrivate bool, timeout time.Duration) *http.Client {
 	d := &net.Dialer{Timeout: 10 * time.Second}
@@ -98,7 +101,7 @@ func Client(allowPrivate bool, timeout time.Duration) *http.Client {
 			return nil
 		}
 	}
-	return &http.Client{Timeout: timeout, Transport: &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 10 * time.Second, ForceAttemptHTTP2: true}}
+	return &http.Client{Timeout: timeout, Transport: &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 10 * time.Second, ForceAttemptHTTP2: true, IdleConnTimeout: idleFor}}
 }
 
 // ModelClient is for requests to a model. It does not follow redirects, because the whole question would be sent again to the new address.
