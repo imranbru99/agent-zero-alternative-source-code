@@ -609,5 +609,6 @@ func upper(s string) string {
 	if s == "" {
 		return s
 	}
-	return strings.ToUpper(s[:1]) + s[1:]
+	r := []rune(s) // a message can begin with a quotation mark or a letter such as é
+	return strings.ToUpper(string(r[:1])) + string(r[1:])
 }
